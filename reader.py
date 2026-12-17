@@ -11,7 +11,25 @@ from tkinter import filedialog, messagebox, ttk
 
 from glossary import load_terms
 
-OUTPUT_DIR = Path(r"E:\sue\译文") if Path("E:/sue").is_dir() else Path.home() / "Documents" / "译文"
+OUTPUT_FILE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "PaperTranslator" / "output-dir.txt"
+
+
+def last_directory():
+    try:
+        path = Path(OUTPUT_FILE.read_text(encoding="utf-8").strip())
+        if path.is_absolute() and path.is_dir():
+            return path
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def remember_directory(path):
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=OUTPUT_FILE.parent) as tmp:
+        pending = Path(tmp) / OUTPUT_FILE.name
+        pending.write_text(str(path), encoding="utf-8")
+        pending.replace(OUTPUT_FILE)
 
 INK = "#192f48"
 PAPER = "#faf9f5"
@@ -45,10 +63,8 @@ def bookplate(parent, scale):
     return canvas
 
 
-def export_translation(source, progress, cancelled, engine=None, directory=None):
+def export_translation(source, progress, cancelled, engine, directory):
     from engine import convert, Cancelled
-    directory = OUTPUT_DIR if directory is None else directory
-    directory.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=directory, prefix=".duiye-") as staging:
         ready = Path(staging) / "译本.pdf"
         skipped = convert(source, ready, progress, cancelled, engine=engine)
@@ -106,7 +122,7 @@ class Reader:
         self.root = root
         self.busy = self.closing = False
         self.jobs = {}
-        self.output_dir = OUTPUT_DIR
+        self.output_dir = last_directory()
         root.title("论文英译中")
         root.configure(bg=PAPER)
         scale = root.winfo_fpixels("1i") / 96
@@ -164,7 +180,7 @@ class Reader:
         self.location_button.pack(side="right", padx=(px(12), 0))
         tk.Label(destination, text="译文目录", bg="#e6edf3", fg=INK,
                  font=(UI, 10, "bold")).pack(side="left", padx=(0, px(12)))
-        self.location = tk.StringVar(value=str(self.output_dir))
+        self.location = tk.StringVar(value=str(self.output_dir or ""))
         path_field = tk.Frame(destination, bg="white", highlightbackground="#b6c6d4", highlightthickness=1)
         path_field.pack(side="left", fill="x", expand=True)
         self.path_entry = tk.Entry(path_field, textvariable=self.location, state="readonly",
@@ -214,17 +230,36 @@ class Reader:
         root.after(80, self.poll)
 
     def choose_directory(self):
+        options = {"initialdir": str(self.output_dir)} if self.output_dir else {}
         selected = filedialog.askdirectory(parent=self.root, title="选择译文保存位置",
-                                           initialdir=str(self.output_dir), mustexist=True)
-        if selected:
-            self.output_dir = Path(selected)
-            self.location.set(str(self.output_dir))
-            self.path_entry.xview_moveto(1.0)
+                                           mustexist=True, **options)
+        if not selected:
+            return False
+        path = Path(selected)
+        try:
+            with TemporaryDirectory(dir=path, prefix=".write-test-"):
+                pass
+        except OSError:
+            messagebox.showwarning("无法保存", "该目录不可写，请选择其他文件夹。", parent=self.root)
+            return False
+        try:
+            remember_directory(path)
+        except OSError:
+            messagebox.showwarning("无法记住保存位置", "本次可以使用该目录，但下次启动时可能需要重新选择。", parent=self.root)
+        self.output_dir = path
+        self.location.set(str(path))
+        self.path_entry.xview_moveto(1.0)
+        return True
 
     def choose(self):
         paths = filedialog.askopenfilenames(title="选择一个或多个英文 PDF", filetypes=[("PDF 文档", "*.pdf")])
         if not paths or self.closing or (self.busy and self.cancelled.is_set()):
             return
+        if not self.output_dir or not self.output_dir.is_dir():
+            self.output_dir = None
+            self.location.set("")
+            if not self.choose_directory():
+                return
         if not self.busy:
             ctx = mp.get_context("spawn")
             self.events = ctx.Queue()

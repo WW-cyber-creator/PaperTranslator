@@ -6,7 +6,7 @@
 
 Windows 10 / 11 x64　·　本机离线运行　·　支持批量翻译
 
-[**下载 Windows 便携版（133 MiB）**](https://github.com/WW-cyber-creator/PaperTranslator/releases/download/v1.0.0/PaperTranslator-v1.0.0-Windows-x64.zip)　 · 　[版本说明与校验文件](https://github.com/WW-cyber-creator/PaperTranslator/releases/tag/v1.0.0)　 · 　[反馈问题](https://github.com/WW-cyber-creator/PaperTranslator/issues)
+[**下载 Windows 便携版（133 MiB）**](https://github.com/WW-cyber-creator/PaperTranslator/releases/download/v1.0.1/PaperTranslator-v1.0.1-Windows-x64.zip)　 · 　[版本说明与校验文件](https://github.com/WW-cyber-creator/PaperTranslator/releases/tag/v1.0.1)　 · 　[反馈问题](https://github.com/WW-cyber-creator/PaperTranslator/issues)
 
 </div>
 
@@ -19,15 +19,15 @@ Windows 10 / 11 x64　·　本机离线运行　·　支持批量翻译
 ## 三步开始翻译
 
 1. 下载上方 Windows 便携版，完整解压到本地文件夹，双击 **论文英译中.exe**。请保留同目录的 `_internal` 文件夹。内含翻译模型，无需安装 Python、注册账号或填写密钥。
-2. 查看 **译文目录**，需要更换时点击 **选择保存位置**。默认使用 `E:\sue\译文`，电脑上没有 `E:\sue` 时使用用户目录下的 `Documents\译文`。
-3. 点击 **选择PDF**，选中一份或多份英文论文。完成后到译文目录查看对照 PDF。
+2. 首次启动时，**译文目录**为空。点击 **选择保存位置** 选定文件夹，软件会自动记住这个位置，下次打开时直接使用。
+3. 点击 **选择PDF**，选中一份或多份英文论文。如果尚未设置目录，或上次的目录已不存在，软件会提示选择保存位置。取消选择不会开始翻译。
 
 ![论文英译中主界面，显示译文目录、保存位置、PDF 选择和任务列表](docs/app.png)
 
 | 使用场景 | 软件行为 |
 | --- | --- |
 | 批量阅读 | 最多同时翻译两份，其他文件排队等待。翻译时可以继续添加文件。 |
-| 分目录整理 | 每份文件使用加入队列时选定的目录，更换目录只影响之后添加的文件。 |
+| 分目录整理 | 每次更换保存位置都会更新默认目录。已加入队列的论文仍保存到原目录，后续添加的论文使用新目录。 |
 | 离线处理 | 在本机提取文字、翻译和生成 PDF。论文内容无需上传。 |
 | 专业文献 | 内置 276 条术语，涵盖 14 个学科分组，可用个人词表覆盖。 |
 
@@ -38,7 +38,7 @@ Windows 10 / 11 x64　·　本机离线运行　·　支持批量翻译
 便携版未做代码签名。若 Windows 提示无法识别发布者，请核实下载来源，并使用 PowerShell 在下载目录运行以下命令，将结果与同版本的 `SHA256SUMS.txt` 比对。
 
 ```powershell
-Get-FileHash .\PaperTranslator-v1.0.0-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\PaperTranslator-v1.0.1-Windows-x64.zip -Algorithm SHA256
 ```
 
 ## 扩展学科术语
